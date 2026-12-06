@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E8772E">
+<title>Bom Dia</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Great+Vibes&family=Dancing+Script:wght@700&family=Lora:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8EE;--card:#fff;--line:#F0E2CF;--ink:#2B2118;--soft:#6B5A4A;--acc:#E8772E;--acc2:#B4531A;--ok:#1F8A4C;--okbg:#E7F3E4;--note:#FDF0DC}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+header{padding:calc(20px + env(safe-area-inset-top)) 20px 8px}
+h1{margin:0;font-size:26px;font-weight:800}
+.sub{margin:2px 0 0;color:var(--soft);font-size:15px}
+section{display:none;padding:8px 16px 16px;max-width:640px;margin:0 auto}
+section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center}
+.btn{min-height:46px;border:0;border-radius:12px;padding:0 16px;font:800 15px Nunito,sans-serif;cursor:pointer}
+.btn.go{background:var(--ok);color:#fff}.btn.alt{background:var(--note);color:var(--acc2)}.btn.ghost{background:transparent;color:var(--acc2);padding:0 6px;font-size:14px;white-space:nowrap}
+.btn.big{width:100%}.btn:disabled{opacity:.5}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:42px;padding:0 14px;border-radius:21px;border:1.5px solid #E3C9A8;background:#fff;color:var(--ink);font:700 14px Nunito,sans-serif;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+label{font-weight:700;font-size:15px;display:block;margin-bottom:6px}
+input[type=text],input[type=password],input[type=number],select{width:100%;height:46px;border:1px solid #E3C9A8;border-radius:12px;padding:0 12px;font:16px Nunito,sans-serif;background:var(--bg);color:var(--ink)}
+.note{background:var(--note);border-radius:14px;padding:12px 14px;font-size:14px;color:#5A4636;margin-bottom:12px}
+.prog{height:8px;background:#F5E8D6;border-radius:4px;overflow:hidden;margin-top:8px}.prog i{display:block;height:8px;background:var(--acc);width:0;transition:width .3s}
+.pic{width:100%;aspect-ratio:4/5;border-radius:12px;background:#F5E8D6;object-fit:cover;display:block}
+.ph{width:100%;aspect-ratio:4/5;border-radius:12px;background:#F5E8D6;display:flex;align-items:center;justify-content:center;color:var(--soft);font-weight:700;text-align:center;padding:20px}
+.sent{background:var(--okbg);color:#2F6B2A;border-radius:12px;min-height:46px;display:flex;align-items:center;justify-content:center;font-weight:800;flex:1}
+.lh{display:flex;justify-content:space-between;align-items:baseline;margin:10px 2px 8px}
+.lh b{font-size:18px}.lh span{color:var(--soft);font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;height:68px;border:0;background:none;color:var(--soft);font:700 12px Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+nav button.on{color:var(--acc2);font-weight:800}
+.modal{position:fixed;inset:0;background:rgba(43,33,24,.45);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.modal.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:640px;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}
+.field{margin-bottom:14px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;display:none;z-index:10;max-width:90vw;text-align:center}
+details summary{font-weight:800;cursor:pointer;min-height:40px;display:flex;align-items:center}
+a{color:var(--acc2)}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl">Bom dia!</h1>
+  <p class="sub" id="sub"></p>
+</header>
+
+<section id="hoje" class="on">
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><b>Enviadas hoje</b><b id="cnt">0 de 0</b></div>
+    <div class="prog"><i id="bar"></i></div>
+  </div>
+  <div class="chips" id="per" style="margin-bottom:12px"></div>
+  <div id="cards"></div>
+  <button class="btn alt big" id="regAll">Gerar todas de novo</button>
+</section>
+
+<section id="listas">
+  <div class="note">Crie no WhatsApp uma <b>lista de transmissão</b> com o mesmo nome de cada lista daqui. Só recebe quem salvou o seu número.</div>
+  <div id="lst"></div>
+  <button class="btn alt big" id="addL">+ Nova lista</button>
+</section>
+
+<section id="ajustes">
+  <div class="card">
+    <div class="field"><label>De onde vem o fundo da imagem</label>
+      <div class="chips" id="src"></div>
+      <p class="sub" id="srcInfo" style="font-size:14px;margin-top:8px"></p>
+    </div>
+    <div class="field" id="fotoBox"><label>Minhas fotos (<span id="nFotos">0</span>)</label>
+      <input type="file" id="fotos" accept="image/*" multiple>
+      <button class="btn ghost" id="limpaF">Apagar todas as fotos</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="field"><label for="key">Chave do Gemini</label>
+      <input type="password" id="key" placeholder="Cole aqui sua chave" autocomplete="off">
+      <p class="sub" style="font-size:14px">Pegue grátis em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Sem chave o app usa frases prontas.</p>
+      <button class="btn alt" id="testK">Testar chave</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="field"><label>Estilo das frases (listas "variado")</label><div class="chips" id="sty"></div></div>
+    <div class="field"><label>Temas das imagens (listas "variado")</label><div class="chips" id="thm"></div></div>
+    <div class="field"><label for="sig">Assinatura na imagem</label><input type="text" id="sig" placeholder="Ex.: Com carinho, Eder"></div>
+  </div>
+  <details class="card"><summary>Avançado</summary>
+    <div class="field"><label for="tm">Modelo de texto</label><input type="text" id="tm"></div>
+    <div class="field"><label for="im">Modelo de imagem</label><input type="text" id="im"></div>
+    <p class="sub" style="font-size:14px">Se o Google trocar o nome dos modelos, atualize aqui.</p>
+  </details>
+</section>
+
+<nav>
+  <button data-t="hoje" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>Hoje</button>
+  <button data-t="listas"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 010 6M18 15c2 .5 3 2 3 5"/></svg>Listas</button>
+  <button data-t="ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Ajustes</button>
+</nav>
+
+<div class="modal" id="mod"><div class="sheet">
+  <h1 style="font-size:22px;margin-bottom:14px" id="mTtl">Nova lista</h1>
+  <div class="field"><label for="mN">Nome</label><input type="text" id="mN"></div>
+  <div class="field"><label for="mC">Quantos contatos</label><input type="number" id="mC" min="0" inputmode="numeric"></div>
+  <div class="field"><label for="mS">Estilo da frase</label><select id="mS"></select></div>
+  <div class="field"><label for="mT">Tema da imagem</label><select id="mT"></select></div>
+  <div class="row"><button class="btn alt" id="mX" style="flex:1">Cancelar</button><button class="btn go" id="mOk" style="flex:1">Salvar</button></div>
+  <button class="btn ghost big" id="mDel" style="margin-top:8px">Excluir lista</button>
+</div></div>
+<div class="modal" id="edit"><div class="sheet">
+  <h1 style="font-size:22px;margin-bottom:14px">Editar frase</h1>
+  <div class="field"><textarea id="eTx" rows="4" style="width:100%;border:1px solid #E3C9A8;border-radius:12px;padding:12px;font:16px Nunito,sans-serif;background:var(--bg)"></textarea></div>
+  <div class="row"><button class="btn alt" id="eX" style="flex:1">Cancelar</button><button class="btn go" id="eOk" style="flex:1">Aplicar</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const toast = (m, ms) => { const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', ms || 2600); };
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+const STYLES = ['Religiosa', 'Carinhosa', 'Motivacional', 'Divertida', 'Poética'];
+const THEMES = ['Flores', 'Rosas', 'Girassóis', 'Nascer do sol', 'Paisagens', 'Natal'];
+const S = Object.assign({ key: '', textModel: 'gemini-flash-latest', imageModel: 'gemini-2.5-flash-image', src: 'gratis', sig: '', styles: ['Religiosa', 'Carinhosa'], themes: ['Flores', 'Nascer do sol', 'Girassóis'] }, load('bd_s', {}));
+let L = load('bd_l', [
+  { id: 'familia', name: 'Família', count: 12, style: 'Carinhosa', theme: 'Rosas' },
+  { id: 'amigos', name: 'Amigos', count: 20, style: 'Motivacional', theme: 'Girassóis' },
+  { id: 'igreja', name: 'Igreja', count: 18, style: 'Religiosa', theme: 'Nascer do sol' },
+  { id: 'trabalho', name: 'Trabalho', count: 10, style: 'Motivacional', theme: 'Paisagens' }
+]);
+if (S.textModel === 'gemini-2.5-flash') S.textModel = 'gemini-flash-latest';
+const saveS = () => save('bd_s', S), saveL = () => save('bd_l', L);
+
+/* ---------- datas e saudação ---------- */
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const autoPer = () => { const h = new Date().getHours(); return h < 12 ? 'dia' : h < 18 ? 'tarde' : 'noite'; };
+let D = load('bd_d', {});
+if (D.date !== today()) D = { date: today(), per: autoPer(), sent: {}, txt: {} };
+const saveD = () => save('bd_d', D);
+const DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+function heads(per) {
+  const d = new Date(), m = d.getMonth(), dd = d.getDate(), w = d.getDay();
+  const base = { dia: 'Bom dia!', tarde: 'Boa tarde!', noite: 'Boa noite!' }[per];
+  if (m === 11 && (dd === 24 || dd === 25)) return { top: 'Feliz Natal!', main: base.replace('!', '') };
+  if ((m === 11 && dd === 31) || (m === 0 && dd === 1)) return { top: 'Feliz Ano Novo!', main: base.replace('!', '') };
+  if (per === 'dia' && Math.random() < 0.6) {
+    const top = w === 0 ? 'Feliz Domingo!' : w === 6 ? 'Feliz Sábado!' : w === 5 ? 'Feliz Sexta-feira!' : w === 1 ? 'Boa semana!' : null;
+    if (top) return { top, main: 'Bom dia' };
+  }
+  return { top: null, main: base };
+}
+const saud = (p) => ({ dia: 'bom dia', tarde: 'boa tarde', noite: 'boa noite' }[p]);
+
+/* ---------- frases prontas (sem chave) ---------- */
+const FR = {
+  Religiosa: ['Que Deus abençoe cada passo seu e encha seu dia de paz.', 'Entregue seu dia nas mãos de Deus e tudo dará certo.', 'Que a paz do Senhor esteja no seu lar hoje e sempre.', 'Deus está no controle de tudo. Confie!', 'Que o Senhor te guie, te guarde e te proteja.', 'Que Deus nos conceda um dia abençoado e cheio de vitórias.', 'Com Deus no coração, nenhum dia é difícil demais.'],
+  Carinhosa: ['Passando para desejar um dia lindo e cheio de carinho.', 'Que seu dia seja tão especial quanto você é para mim.', 'Um abraço apertado e muito carinho para você hoje.', 'Que não falte sorriso no seu rosto nem paz no seu coração.', 'Você merece todas as coisas boas deste dia.'],
+  Motivacional: ['O caminho é longo, mas a vitória é certa!', 'Hoje é um novo começo. Vá com fé e coragem!', 'Acredite: coisas boas estão a caminho.', 'Cada dia é uma nova chance de ser feliz.', 'Força, foco e fé para vencer mais um dia.'],
+  Divertida: ['Que o café seja forte e a segunda-feira seja fraca!', 'Acordei, agradeci e já pensei no almoço. Ótimo dia!', 'Hoje o dia promete, e o café também!', 'Sorria! O dia fica mais bonito com você nele.'],
+  Poética: ['Que a luz da manhã ilumine também o seu coração.', 'Cada amanhecer é uma carta de amor de Deus para nós.', 'Que a brisa leve deste dia traga só alegria.', 'O sol nasceu para lembrar que sempre há recomeço.']
+};
+const FRN = ['Que a paz de Deus te abrace. Tenha uma linda noite!', 'Descanse em paz e acorde com o coração renovado.', 'Que os anjos guardem seu sono esta noite.', 'Que Deus abençoe seu descanso. Boa noite!'];
+
+/* ---------- banco de dados local (imagens e fotos) ---------- */
+let dbP = null;
+const db = () => dbP || (dbP = new Promise((res, rej) => { const r = indexedDB.open('bomdia', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+const tx = async (mode, fn) => { const d = await db(); return new Promise((res, rej) => { const t = d.transaction('kv', mode); const st = t.objectStore('kv'); const r = fn(st); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }); };
+const dbGet = (k) => tx('readonly', (s) => s.get(k));
+const dbPut = (k, v) => tx('readwrite', (s) => s.put(v, k));
+const dbDel = (k) => tx('readwrite', (s) => s.delete(k));
+const dbKeys = () => tx('readonly', (s) => s.getAllKeys());
+
+/* ---------- Gemini ---------- */
+async function gem(model, body) {
+  let r;
+  try { r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(S.key), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+  catch (e) { throw new Error('sem conexão com o Google. Abra o app pelo link do site (https), não pela prévia do chat nem pelo arquivo no PC.'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((j.error && j.error.message) || ('Erro ' + r.status));
+  return j;
+}
+async function phrase(list, per) {
+  const style = list.style === 'Variado' ? pick(S.styles.length ? S.styles : STYLES) : list.style;
+  const used = load('bd_used', []);
+  if (S.key) {
+    try {
+      const p = 'Escreva UMA frase curta e original para uma imagem de "' + saud(per) + '" que será enviada no WhatsApp para ' + (list.name || 'amigos') + '. Estilo: ' + style + '. Português do Brasil, calorosa, entre 8 e 20 palavras, sem emojis, sem aspas, sem hashtags. Não comece com "' + saud(per) + '". Não repita nenhuma destas: ' + used.slice(-12).join(' | ') + '. Responda somente com a frase.';
+      const j = await gem(S.textModel, { contents: [{ parts: [{ text: p }] }], generationConfig: { temperature: 1.1 } });
+      let t = (j.candidates?.[0]?.content?.parts || []).map((x) => x.text || '').join(' ').trim().replace(/^["“'\s]+|["”'\s]+$/g, '');
+      if (t && t.length < 200) { used.push(t); save('bd_used', used.slice(-40)); return t; }
+    } catch (e) { toast('Frase pela IA falhou: ' + e.message, 4000); }
+  }
+  const pool = per === 'noite' ? FRN : (FR[style] || FR.Religiosa);
+  const fresh = pool.filter((x) => !used.slice(-8).includes(x));
+  const t = pick(fresh.length ? fresh : pool); used.push(t); save('bd_used', used.slice(-40)); return t;
+}
+const TPROMPT = { 'Flores': 'buquê de flores delicadas coloridas sobre mesa rústica com luz suave', 'Rosas': 'rosas amarelas ou vermelhas em close com gotas de orvalho, fundo desfocado', 'Girassóis': 'campo de girassóis com o sol nascendo no horizonte e céu azul', 'Nascer do sol': 'nascer do sol dourado sobre montanhas com neblina e uma estradinha de terra com cerca de madeira', 'Paisagens': 'paisagem do campo tranquila com lago, árvores e luz dourada', 'Natal': 'mesa aconchegante de Natal com caneca de chocolate quente, pinhas, luzinhas e árvore de Natal desfocada ao fundo' };
+async function aiBg(theme, per) {
+  const when = per === 'noite' ? 'à noite, com lua cheia e céu estrelado, luz quente' : per === 'tarde' ? 'no fim de tarde com luz dourada' : 'de manhã cedo com luz suave';
+  const p = 'Fotografia realista e bonita, formato vertical, de ' + (TPROMPT[theme] || TPROMPT['Flores']) + ', ' + when + '. Deixe a parte de cima da imagem mais limpa (céu ou fundo desfocado) para colocar texto depois. Não escreva nenhuma palavra, letra, número, logotipo ou marca d\'água na imagem.';
+  const body = { contents: [{ parts: [{ text: p }] }], generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '4:5' } } };
+  let j;
+  try { j = await gem(S.imageModel, body); } catch (e) { delete body.generationConfig.imageConfig; body.generationConfig.responseModalities = ['TEXT', 'IMAGE']; j = await gem(S.imageModel, body); }
+  const part = (j.candidates?.[0]?.content?.parts || []).find((x) => x.inlineData || x.inline_data);
+  if (!part) throw new Error('A IA não devolveu imagem');
+  const d = part.inlineData || part.inline_data;
+  return loadImg('data:' + (d.mimeType || d.mime_type || 'image/png') + ';base64,' + d.data);
+}
+const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Imagem inválida')); i.src = src; });
+
+/* ---------- fundos grátis desenhados ---------- */
+const W = 1080, H = 1350;
+function vg(c, stops) { const g = c.createLinearGradient(0, 0, 0, H); stops.forEach(([p, col]) => g.addColorStop(p, col)); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+function glow(c, x, y, r, col) { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+function ridge(c, y0, amp, col, blur) { const ph = [Math.random() * 6, Math.random() * 6, Math.random() * 6]; c.save(); c.filter = blur ? 'blur(' + blur + 'px)' : 'none'; c.fillStyle = col; c.beginPath(); c.moveTo(-20, H + 20); for (let x = -20; x <= W + 20; x += 20) c.lineTo(x, y0 + amp * (0.6 * Math.sin(x / 260 + ph[0]) + 0.3 * Math.sin(x / 110 + ph[1]) + 0.1 * Math.sin(x / 45 + ph[2]))); c.lineTo(W + 20, H + 20); c.fill(); c.restore(); }
+function bokeh(c, n, y0, y1, cols) { c.save(); c.filter = 'blur(3px)'; for (let i = 0; i < n; i++) { c.globalAlpha = 0.25 + Math.random() * 0.45; c.fillStyle = pick(cols); c.beginPath(); c.arc(Math.random() * W, y0 + Math.random() * (y1 - y0), 4 + Math.random() * 16, 0, 7); c.fill(); } c.restore(); }
+function flower(c, x, y, R, petal, center, n) { for (let k = 0; k < n; k++) { const a = k / n * 6.283; c.fillStyle = petal; c.beginPath(); c.ellipse(x + Math.cos(a) * R * 0.75, y + Math.sin(a) * R * 0.75, R * 0.5, R * 0.3, a, 0, 7); c.fill(); } c.fillStyle = center; c.beginPath(); c.arc(x, y, R * 0.42, 0, 7); c.fill(); }
+const SCN = {
+  amanhecer(c) { vg(c, [[0, '#7896BE'], [0.35, '#FAC48C'], [0.55, '#FFAA5A'], [1, '#5A6E46']]); const sx = 300 + Math.random() * 480; glow(c, sx, 700, 560, 'rgba(255,236,180,.9)'); glow(c, sx, 700, 110, 'rgba(255,252,230,1)'); ridge(c, 720, 50, '#968C96', 4); ridge(c, 820, 60, '#787D6E', 3); ridge(c, 940, 70, '#587042', 2); ridge(c, 1090, 60, '#3E5A2C', 1); ridge(c, 1230, 40, '#2C4620'); c.save(); c.filter = 'blur(40px)'; c.fillStyle = 'rgba(255,236,215,.45)'; c.fillRect(0, 780, W, 120); c.restore(); bokeh(c, 40, 1050, H, ['#FFF0B4', '#FFD296']); },
+  girassois(c) { vg(c, [[0, '#468CD7'], [0.45, '#AACDEB'], [0.68, '#FFD682'], [1, '#C89632']]); const sx = 540; glow(c, sx, 930, 440, 'rgba(255,240,170,.95)'); glow(c, sx, 930, 80, 'rgba(255,253,235,1)'); ridge(c, 1000, 15, '#506E28', 3); const sp = []; for (let i = 0; i < 26; i++) sp.push([Math.random() * (W + 80) - 40, 1030 + Math.random() * 370]); sp.sort((a, b) => a[1] - b[1]).forEach(([x, y]) => { const s = 0.35 + (y - 1030) / 370 * 0.9, R = 70 * s; c.strokeStyle = '#3C641E'; c.lineWidth = 10 * s; c.beginPath(); c.moveTo(x, y); c.lineTo(x + 6, y + 300); c.stroke(); flower(c, x, y, R, '#FAC014', '#5A320F', 18); }); },
+  flores(c) { const bg = pick([['#F6E7EE', '#E9C6D6', '#B98AA6'], ['#EEF3E6', '#CFE0BE', '#7FA067'], ['#FBF0DE', '#F2D3A8', '#C9925A']]); vg(c, [[0, bg[0]], [0.6, bg[1]], [1, bg[2]]]); bokeh(c, 70, 0, H, ['#FFFFFF', '#FFF4D6', '#FFD9E6']); const cols = ['#E85A7A', '#F2A33A', '#FFFFFF', '#C04870', '#F7D046', '#B57FD0']; for (let i = 0; i < 16; i++) { const x = Math.random() * W, y = 820 + Math.random() * 560, R = 50 + Math.random() * 60; c.fillStyle = 'rgba(60,110,50,.85)'; c.beginPath(); c.ellipse(x + R, y + R * 0.3, R * 0.9, R * 0.35, 0.5, 0, 7); c.fill(); flower(c, x, y, R, pick(cols), '#F5C842', 6 + Math.floor(Math.random() * 3)); } },
+  rosas(c) { const base = pick([['#F7D046', '#E8A21C'], ['#D8364A', '#9E1B2E'], ['#F4A6B8', '#D86C8A']]); vg(c, [[0, '#C9CFC4'], [0.5, '#9FAE96'], [1, '#5E7354']]); bokeh(c, 60, 0, H, ['#FFFFFF', '#F2F5EC']); for (let i = 0; i < 4; i++) { const x = 180 + Math.random() * 720, y = 820 + i * 130 + Math.random() * 60, R = 120 + Math.random() * 60; c.fillStyle = '#3E6B34'; c.beginPath(); c.ellipse(x - R, y + R * 0.5, R * 0.7, R * 0.28, -0.6, 0, 7); c.fill(); for (let k = 5; k > 0; k--) { const r = R * k / 5; c.fillStyle = k % 2 ? base[0] : base[1]; c.beginPath(); for (let a = 0; a <= 6.4; a += 0.2) { const rr = r * (0.85 + 0.15 * Math.sin(a * 5 + k)); c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.85); } c.fill(); } } },
+  noite(c) { vg(c, [[0, '#080A23'], [0.6, '#1E1E50'], [0.72, '#3C2846'], [1, '#0A0C1E']]); for (let i = 0; i < 260; i++) { c.fillStyle = '#FFFDE8'; c.globalAlpha = 0.5 + Math.random() * 0.5; c.beginPath(); c.arc(Math.random() * W, Math.random() * 900, Math.random() * 2.6 + 0.5, 0, 7); c.fill(); } c.globalAlpha = 1; const mx = 200 + Math.random() * 680; glow(c, mx, 830, 300, 'rgba(255,235,190,.55)'); c.fillStyle = '#FAF0D2'; c.beginPath(); c.arc(mx, 830, 90, 0, 7); c.fill(); c.fillStyle = '#16193E'; c.fillRect(0, 960, W, H); for (let i = 0; i < 40; i++) { const w = 160 - i * 2 + Math.random() * 60 - 30; c.fillStyle = 'rgba(255,225,160,' + (0.3 + Math.random() * 0.5) + ')'; c.fillRect(mx - w / 2, 970 + i * 9, w, 3); } },
+  natal(c) { vg(c, [[0, '#3A1E14'], [0.5, '#5C2E1C'], [1, '#2A140C']]); bokeh(c, 120, 0, H, ['#FFD36E', '#FFB347', '#FFF2C4']); c.save(); c.filter = 'blur(2px)'; const tx = 760; c.fillStyle = '#1E5A2E'; for (let i = 0; i < 5; i++) { const y = 420 + i * 150, w = 120 + i * 70; c.beginPath(); c.moveTo(tx, y - 120); c.lineTo(tx - w, y + 90); c.lineTo(tx + w, y + 90); c.fill(); } c.restore(); for (let i = 0; i < 40; i++) { const t = Math.random(), y = 330 + t * 760, w = (60 + t * 330) * (Math.random() * 2 - 1); c.fillStyle = pick(['#D4262E', '#F2C14E', '#FFFFFF', '#C0392B']); c.beginPath(); c.arc(tx + w * 0.8, y, 10 + Math.random() * 10, 0, 7); c.fill(); } c.fillStyle = '#6B3E22'; c.fillRect(0, 1150, W, 200); for (let i = 0; i < 7; i++) { c.fillStyle = pick(['#D4262E', '#F2C14E', '#B8860B']); c.beginPath(); c.arc(80 + Math.random() * 920, 1170 + Math.random() * 120, 30 + Math.random() * 25, 0, 7); c.fill(); } }
+};
+const SMAP = { 'Flores': 'flores', 'Rosas': 'rosas', 'Girassóis': 'girassois', 'Nascer do sol': 'amanhecer', 'Paisagens': 'amanhecer', 'Natal': 'natal' };
+function freeBg(theme, per) { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d'); const key = per === 'noite' && theme !== 'Natal' ? 'noite' : (SMAP[theme] || 'flores'); SCN[key](c); return cv; }
+async function photoBg() { const ks = (await dbKeys()).filter((k) => String(k).startsWith('foto:')); if (!ks.length) return null; const b = await dbGet(pick(ks)); const u = URL.createObjectURL(b); try { return await loadImg(u); } finally { setTimeout(() => URL.revokeObjectURL(u), 5000); } }
+
+/* ---------- composição do letreiro ---------- */
+const PAL = {
+  ouro: { stops: ['#FFF4BE', '#F0BE46', '#C4801E', '#FAD678'], stroke: '#50280A', glow: 'rgba(255,240,200,.9)' },
+  verde: { stops: ['#8CD28C', '#1E783C', '#0C4623'], stroke: '#FFFFFF', glow: null },
+  noite: { stops: ['#FFFFFF', '#F0E1C8'], stroke: '#781420', glow: 'rgba(200,40,60,.9)' },
+  rosa: { stops: ['#FFE0EA', '#E0507A', '#A0204A'], stroke: '#FFFFFF', glow: null }
+};
+function fit(c, text, font, size, maxW) { let s = size; do { c.font = font.replace('$', s); s -= 4; } while (c.measureText(text).width > maxW && s > 30); return s + 4; }
+function fancy(c, text, family, size, cy, pal) {
+  const s = fit(c, text, family, size, 960); c.font = family.replace('$', s); c.textAlign = 'center'; c.textBaseline = 'middle';
+  const m = c.measureText(text), x = W / 2;
+  if (pal.glow) { c.save(); c.shadowColor = pal.glow; c.shadowBlur = 50; c.fillStyle = pal.glow; c.fillText(text, x, cy); c.restore(); }
+  c.save(); c.shadowColor = 'rgba(0,0,0,.45)'; c.shadowBlur = 16; c.shadowOffsetX = 6; c.shadowOffsetY = 9; c.lineJoin = 'round'; c.lineWidth = s * 0.07; c.strokeStyle = pal.stroke; c.strokeText(text, x, cy); c.restore();
+  const g = c.createLinearGradient(0, cy - s * 0.45, 0, cy + s * 0.45); pal.stops.forEach((col, i) => g.addColorStop(i / (pal.stops.length - 1), col));
+  c.fillStyle = g; c.fillText(text, x, cy);
+  return s;
+}
+function wrap(c, text, maxW) { const w = text.split(/\s+/), out = []; let ln = ''; for (const x of w) { const t = ln ? ln + ' ' + x : x; if (c.measureText(t).width > maxW && ln) { out.push(ln); ln = x; } else ln = t; } if (ln) out.push(ln); return out; }
+function lum(c, y0, y1) { const d = c.getImageData(140, y0, 800, y1 - y0).data; let s = 0, n = 0; for (let i = 0; i < d.length; i += 64) { s += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; n++; } return s / n; }
+function compose(bg, text, hd, per) {
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
+  const bw = bg.naturalWidth || bg.width, bh = bg.naturalHeight || bg.height, sc = Math.max(W / bw, H / bh);
+  c.drawImage(bg, (W - bw * sc) / 2, (H - bh * sc) / 2, bw * sc, bh * sc);
+  const light = lum(c, 60, 760) < 120;
+  const pal = per === 'noite' ? pick([PAL.noite, PAL.ouro]) : pick(light ? [PAL.ouro, PAL.noite] : [PAL.ouro, PAL.verde, PAL.rosa, PAL.ouro]);
+  const script = pal === PAL.verde ? '700 $px "Dancing Script", cursive' : pick(['$px "Great Vibes", cursive', '700 $px "Dancing Script", cursive']);
+  let y = 70;
+  c.save(); const veil = c.createLinearGradient(0, 0, 0, 820); veil.addColorStop(0, light ? 'rgba(0,0,0,.35)' : 'rgba(255,255,255,.25)'); veil.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = veil; c.fillRect(0, 0, W, 820); c.restore();
+  if (hd.top) { const s = fancy(c, hd.top, script, 150, y + 80, pal); y += 80 + s * 0.6 + 30; }
+  let fs = 68, lines; const ff = per === 'noite' ? 'italic 700 $px Lora, serif' : '700 $px Lora, serif';
+  do { c.font = ff.replace('$', fs); lines = wrap(c, text, 900); fs -= 4; } while (lines.length > 5 && fs > 40);
+  fs += 4; c.font = ff.replace('$', fs); c.textAlign = 'center'; c.textBaseline = 'top';
+  const ink = light ? '#FFF8EC' : '#2A170C', halo = light ? 'rgba(0,0,0,.75)' : 'rgba(255,250,240,.95)';
+  if (!hd.top) y += 20;
+  const mainFirst = !hd.top && Math.random() < 0.4;
+  if (mainFirst) { const s = fancy(c, hd.main, script, 220, y + 110, pal); y += 110 + s * 0.55 + 20; }
+  for (const ln of lines) { c.save(); c.font = ff.replace('$', fs); c.textAlign = 'center'; c.textBaseline = 'top'; c.shadowColor = halo; c.shadowBlur = 18; c.fillStyle = ink; c.fillText(ln, W / 2, y); c.fillText(ln, W / 2, y); c.restore(); y += fs * 1.22; }
+  if (!mainFirst) fancy(c, hd.main, script, 210, y + 120, pal);
+  if (S.sig) { c.save(); c.font = '700 40px "Dancing Script", cursive'; c.textAlign = 'right'; c.textBaseline = 'bottom'; c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 10; c.fillStyle = '#FFFFFF'; c.fillText(S.sig, W - 40, H - 34); c.restore(); }
+  return new Promise((res) => cv.toBlob(res, 'image/jpeg', 0.9));
+}
+async function fontsReady() { try { await Promise.all(['40px "Great Vibes"', '700 40px "Dancing Script"', '700 40px Lora', 'italic 700 40px Lora'].map((f) => document.fonts.load(f, 'Bom dia ç ã é'))); } catch (e) {} }
+
+/* ---------- gerar ---------- */
+const ikey = (id) => 'img:' + D.date + ':' + D.per + ':' + id;
+const busy = {};
+async function gen(list, keepText) {
+  busy[list.id] = true; renderCards();
+  try {
+    await fontsReady();
+    const theme = list.theme === 'Variado' ? pick(S.themes.length ? S.themes : THEMES) : list.theme;
+    const text = keepText && D.txt[list.id] ? D.txt[list.id] : await phrase(list, D.per);
+    D.txt[list.id] = text; saveD();
+    let bg = null;
+    if (S.src === 'ia' && S.key) { try { bg = await aiBg(theme, D.per); } catch (e) { toast('Imagem pela IA falhou: ' + e.message + ' (usei o fundo grátis)', 5000); } }
+    else if (S.src === 'fotos') { bg = await photoBg(); if (!bg) toast('Adicione fotos em Ajustes (usei o fundo grátis)', 4000); }
+    if (!bg) bg = freeBg(theme, D.per);
+    const blob = await compose(bg, text, heads(D.per), D.per);
+    await dbPut(ikey(list.id), blob);
+    delete D.sent[list.id]; saveD();
+  } catch (e) { toast('Erro: ' + e.message, 5000); }
+  busy[list.id] = false; renderCards();
+}
+async function genMissing(force) {
+  for (const l of L) { if (force || !(await dbGet(ikey(l.id)))) await gen(l); }
+}
+async function cleanup() { const ks = await dbKeys(); for (const k of ks) if (String(k).startsWith('img:') && !String(k).startsWith('img:' + D.date + ':')) await dbDel(k); }
+
+/* ---------- enviar ---------- */
+async function send(list) {
+  const blob = await dbGet(ikey(list.id)); if (!blob) return;
+  const file = new File([blob], 'bom-dia-' + D.date + '.jpg', { type: 'image/jpeg' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); D.sent[list.id] = true; saveD(); renderCards(); }
+    catch (e) { if (e.name !== 'AbortError') toast('Não consegui abrir o compartilhar: ' + e.message, 4000); }
+  } else {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+    toast('Imagem baixada. Envie pela galeria.'); D.sent[list.id] = true; saveD(); renderCards();
+  }
+}
+
+/* ---------- telas ---------- */
+const urls = {};
+async function renderCards() {
+  const d = new Date(); $('#sub').textContent = DIAS[d.getDay()][0].toUpperCase() + DIAS[d.getDay()].slice(1) + ', ' + d.getDate() + ' de ' + MESES[d.getMonth()];
+  $('#ttl').textContent = { dia: 'Bom dia!', tarde: 'Boa tarde!', noite: 'Boa noite!' }[D.per];
+  $('#per').innerHTML = [['dia', 'Bom dia'], ['tarde', 'Boa tarde'], ['noite', 'Boa noite']].map(([k, t]) => '<button class="chip' + (D.per === k ? ' on' : '') + '" data-p="' + k + '">' + t + '</button>').join('');
+  const n = L.filter((l) => D.sent[l.id]).length; $('#cnt').textContent = n + ' de ' + L.length + ' listas'; $('#bar').style.width = (L.length ? n / L.length * 100 : 0) + '%';
+  if (!L.length) { $('#cards').innerHTML = '<div class="note">Nenhuma lista ainda. Crie uma na aba Listas.</div>'; return; }
+  const html = [];
+  for (const l of L) {
+    const b = await dbGet(ikey(l.id));
+    const old = urls[l.id]; if (old) setTimeout(() => URL.revokeObjectURL(old), 60000); urls[l.id] = b ? URL.createObjectURL(b) : null;
+    const pic = busy[l.id] ? '<div class="ph">Criando a imagem…</div>' : urls[l.id] ? '<img class="pic" alt="Imagem de ' + esc(l.name) + '" src="' + urls[l.id] + '">' : '<div class="ph">Sem imagem ainda</div>';
+    const act = D.sent[l.id] ? '<div class="sent">Enviado</div>' : '<button class="btn go" style="flex:1" data-a="send" data-id="' + esc(l.id) + '"' + (b && !busy[l.id] ? '' : ' disabled') + '>Enviar para "' + esc(l.name) + '"</button>';
+    html.push('<div class="card"><div class="lh"><b>' + esc(l.name) + '</b><span>' + (l.count ? esc(l.count) + ' contatos' : '') + '</span></div>' + pic +
+      '<div class="row" style="margin-top:10px">' + act + '</div>' +
+      '<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:0;margin-top:4px"><button class="btn ghost" data-a="new" data-id="' + esc(l.id) + '"' + (busy[l.id] ? ' disabled' : '') + '>Gerar outra</button><button class="btn ghost" data-a="bg" data-id="' + esc(l.id) + '"' + (busy[l.id] ? ' disabled' : '') + '>Trocar só o fundo</button><button class="btn ghost" data-a="txt" data-id="' + esc(l.id) + '"' + (busy[l.id] ? ' disabled' : '') + '>Editar frase</button></div></div>');
+  }
+  $('#cards').innerHTML = html.join('');
+}
+function renderLists() {
+  $('#lst').innerHTML = L.length ? L.map((l) => '<div class="card row"><div style="flex:1"><b style="font-size:17px">' + esc(l.name) + '</b><div class="sub" style="font-size:14px">' + (l.count ? esc(l.count) + ' contatos · ' : '') + esc(l.style) + ' · ' + esc(l.theme) + '</div></div><button class="btn alt" data-e="' + esc(l.id) + '">Editar</button></div>').join('') : '<div class="note">Nenhuma lista. Toque em "Nova lista".</div>';
+}
+const SRC = [['gratis', 'Desenho grátis', 'Fundos desenhados pelo próprio app. Custo zero.'], ['fotos', 'Minhas fotos', 'Usa fotos suas ou baixadas de sites gratuitos (Pexels, Unsplash). Custo zero.'], ['ia', 'IA (paga)', 'Foto realista criada pelo Gemini. Cerca de R$ 0,40 por imagem; precisa de chave com faturamento ativo.']];
+function renderSet() {
+  $('#src').innerHTML = SRC.map(([k, t]) => '<button class="chip' + (S.src === k ? ' on' : '') + '" data-s="' + k + '">' + t + '</button>').join('');
+  $('#srcInfo').textContent = SRC.find((x) => x[0] === S.src)[2];
+  $('#fotoBox').style.display = S.src === 'fotos' ? '' : 'none';
+  dbKeys().then((ks) => $('#nFotos').textContent = ks.filter((k) => String(k).startsWith('foto:')).length).catch(() => {});
+  $('#sty').innerHTML = STYLES.map((x) => '<button class="chip' + (S.styles.includes(x) ? ' on' : '') + '" data-y="' + x + '">' + x + '</button>').join('');
+  $('#thm').innerHTML = THEMES.map((x) => '<button class="chip' + (S.themes.includes(x) ? ' on' : '') + '" data-h="' + x + '">' + x + '</button>').join('');
+  $('#key').value = S.key; $('#sig').value = S.sig; $('#tm').value = S.textModel; $('#im').value = S.imageModel;
+}
+
+/* ---------- eventos ---------- */
+document.querySelectorAll('nav button').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('on', x === b));
+  document.querySelectorAll('section').forEach((s) => s.classList.toggle('on', s.id === b.dataset.t));
+  if (b.dataset.t === 'listas') renderLists(); if (b.dataset.t === 'ajustes') renderSet(); if (b.dataset.t === 'hoje') renderCards();
+  scrollTo(0, 0);
+});
+let editId = null;
+$('#cards').onclick = (e) => {
+  const b = e.target.closest('button[data-a]'); if (!b) return; const l = L.find((x) => x.id === b.dataset.id); if (!l) return;
+  if (b.dataset.a === 'send') send(l);
+  if (b.dataset.a === 'new') gen(l);
+  if (b.dataset.a === 'bg') gen(l, true);
+  if (b.dataset.a === 'txt') { editId = l.id; $('#eTx').value = D.txt[l.id] || ''; $('#edit').classList.add('on'); }
+};
+$('#eX').onclick = () => $('#edit').classList.remove('on');
+$('#eOk').onclick = () => { const l = L.find((x) => x.id === editId); const t = $('#eTx').value.trim(); $('#edit').classList.remove('on'); if (l && t) { D.txt[l.id] = t; saveD(); gen(l, true); } };
+$('#per').onclick = (e) => { const b = e.target.closest('[data-p]'); if (!b || b.dataset.p === D.per) return; D.per = b.dataset.p; D.sent = {}; D.txt = {}; saveD(); renderCards(); genMissing(); };
+$('#regAll').onclick = () => genMissing(true);
+
+const fill = (sel, arr, v) => { $(sel).innerHTML = ['Variado'].concat(arr).map((x) => '<option' + (x === v ? ' selected' : '') + '>' + x + '</option>').join(''); };
+function openList(l) {
+  editId = l ? l.id : null; $('#mTtl').textContent = l ? 'Editar lista' : 'Nova lista';
+  $('#mN').value = l ? l.name : ''; $('#mC').value = l && l.count ? l.count : '';
+  fill('#mS', STYLES, l ? l.style : 'Variado'); fill('#mT', THEMES, l ? l.theme : 'Variado');
+  $('#mDel').style.display = l ? '' : 'none'; $('#mod').classList.add('on');
+}
+$('#addL').onclick = () => openList(null);
+$('#lst').onclick = (e) => { const b = e.target.closest('[data-e]'); if (b) openList(L.find((x) => x.id === b.dataset.e)); };
+$('#mX').onclick = () => $('#mod').classList.remove('on');
+$('#mOk').onclick = () => {
+  const name = $('#mN').value.trim(); if (!name) { toast('Dê um nome para a lista'); return; }
+  const v = { name, count: parseInt($('#mC').value, 10) || 0, style: $('#mS').value, theme: $('#mT').value };
+  if (editId) Object.assign(L.find((x) => x.id === editId), v); else L.push(Object.assign({ id: 'l' + Date.now().toString(36) }, v));
+  saveL(); renderLists(); $('#mod').classList.remove('on');
+};
+$('#mDel').onclick = () => { if (!editId) return; const b = $('#mDel'); if (b.dataset.c !== editId) { b.dataset.c = editId; b.textContent = 'Toque de novo para confirmar'; return; } L = L.filter((x) => x.id !== editId); b.dataset.c = ''; b.textContent = 'Excluir lista'; saveL(); renderLists(); $('#mod').classList.remove('on'); };
+
+$('#src').onclick = (e) => { const b = e.target.closest('[data-s]'); if (!b) return; S.src = b.dataset.s; saveS(); renderSet(); if (S.src === 'ia' && !S.key) toast('Cole sua chave do Gemini abaixo', 3500); };
+$('#sty').onclick = (e) => { const b = e.target.closest('[data-y]'); if (!b) return; const v = b.dataset.y; S.styles = S.styles.includes(v) ? S.styles.filter((x) => x !== v) : S.styles.concat(v); saveS(); renderSet(); };
+$('#thm').onclick = (e) => { const b = e.target.closest('[data-h]'); if (!b) return; const v = b.dataset.h; S.themes = S.themes.includes(v) ? S.themes.filter((x) => x !== v) : S.themes.concat(v); saveS(); renderSet(); };
+$('#key').oninput = () => { S.key = $('#key').value.replace(/\s+/g, ''); saveS(); };
+$('#sig').onchange = () => { S.sig = $('#sig').value.trim(); saveS(); };
+$('#tm').onchange = () => { S.textModel = $('#tm').value.trim() || 'gemini-flash-latest'; saveS(); };
+$('#im').onchange = () => { S.imageModel = $('#im').value.trim() || 'gemini-2.5-flash-image'; saveS(); };
+$('#testK').onclick = async () => { S.key = $('#key').value.replace(/\s+/g, ''); saveS(); if (!S.key) { toast('Cole a chave primeiro'); return; } toast('Testando…'); try { await gem(S.textModel, { contents: [{ parts: [{ text: 'Responda apenas: ok' }] }] }); toast('Chave funcionando!'); } catch (e) { toast('Não funcionou: ' + e.message, 5000); } };
+$('#fotos').onchange = async (e) => { const fs = [...e.target.files]; for (const f of fs) await dbPut('foto:' + Date.now() + Math.random().toString(36).slice(2, 6), f); e.target.value = ''; toast(fs.length + ' foto(s) adicionada(s)'); renderSet(); };
+$('#limpaF').onclick = async () => { const b = $('#limpaF'); if (!b.dataset.c) { b.dataset.c = '1'; b.textContent = 'Toque de novo para apagar'; return; } b.dataset.c = ''; b.textContent = 'Apagar todas as fotos'; for (const k of await dbKeys()) if (String(k).startsWith('foto:')) await dbDel(k); renderSet(); };
+
+/* ---------- início ---------- */
+saveD(); renderCards(); cleanup().catch(() => {}); genMissing().catch((e) => toast('Erro: ' + e.message, 5000));
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
