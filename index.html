@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Great+Vibes&family=Dancing+Script:wght@700&family=Lora:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Great+Vibes&family=Dancing+Script:wght@700&family=Lora:ital,wght@0,700;1,700&family=Oswald:wght@500;600&family=Caveat:wght@700&family=Anton&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#FFF8EE;--card:#fff;--line:#F0E2CF;--ink:#2B2118;--soft:#6B5A4A;--acc:#E8772E;--acc2:#B4531A;--ok:#1F8A4C;--okbg:#E7F3E4;--note:#FDF0DC}
 *{box-sizing:border-box}
@@ -100,7 +100,7 @@ a{color:var(--acc2)}
     <div class="field"><label for="im">Modelo de imagem</label><input type="text" id="im"></div>
     <p class="sub" style="font-size:14px">Se o Google trocar o nome dos modelos, atualize aqui.</p>
   </details>
-  <p class="sub" style="text-align:center;font-size:13px">Versão 4 · fotos reais</p>
+  <p class="sub" style="text-align:center;font-size:13px">Versão 5 · galeria</p>
 </section>
 
 <nav>
@@ -126,6 +126,7 @@ a{color:var(--acc2)}
 <div class="toast" id="toast"></div>
 
 <script src="fotos.js"></script>
+<script src="frases.js"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -390,7 +391,7 @@ $('#eX').onclick = () => $('#edit').classList.remove('on');
 $('#eOk').onclick = () => { const l = L.find((x) => x.id === editId); const t = $('#eTx').value.trim(); $('#edit').classList.remove('on'); if (l && t) { D.txt[l.id] = t; saveD(); gen(l, true); } };
 $('#per').onclick = (e) => { const b = e.target.closest('[data-p]'); if (!b || b.dataset.p === D.per) return; D.per = b.dataset.p; D.sent = {}; D.txt = {}; saveD(); renderCards(); genMissing(); };
 $('#regAll').onclick = () => genMissing(true);
-$('#saveAll').onclick = async () => { for (const l of L) { await saveImg(l, true); await new Promise((r) => setTimeout(r, 700)); } toast('Imagens salvas na pasta Download. No WhatsApp: abra cada transmissão, toque no clipe e escolha Galeria.', 7000); };
+$('#saveAll').onclick = async () => { for (const l of L) { await saveImg(l, true); await new Promise((r) => setTimeout(r, 700)); } toast('Imagens salvas na pasta Download. No WhatsApp: abra cada transmissão, toque no clipe e escolha Galeria.', 7000); if (window.bdOpenWhatsApp) window.bdOpenWhatsApp(); };
 
 const fill = (sel, arr, v) => { $(sel).innerHTML = ['Variado'].concat(arr).map((x) => '<option' + (x === v ? ' selected' : '') + '>' + x + '</option>').join(''); };
 function openList(l) {
@@ -427,5 +428,6 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 navigator.serviceWorker && navigator.serviceWorker.addEventListener('controllerchange', () => { if (!window.__bdReloaded) { window.__bdReloaded = 1; location.reload(); } });
 }
 </script>
+<script src="galeria.js"></script>
 </body>
 </html>
