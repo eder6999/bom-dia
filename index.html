@@ -123,6 +123,7 @@ a{color:var(--acc2)}
 </div></div>
 <div class="toast" id="toast"></div>
 
+<script src="fotos.js"></script>
 <script>
 {
 const $ = (s) => document.querySelector(s);
@@ -134,7 +135,7 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
 const STYLES = ['Religiosa', 'Carinhosa', 'Motivacional', 'Divertida', 'Poética'];
 const THEMES = ['Flores', 'Rosas', 'Girassóis', 'Nascer do sol', 'Paisagens', 'Natal'];
-const S = Object.assign({ key: '', textModel: 'gemini-flash-latest', imageModel: 'gemini-2.5-flash-image', src: 'gratis', sig: '', styles: ['Religiosa', 'Carinhosa'], themes: ['Flores', 'Nascer do sol', 'Girassóis'] }, load('bd_s', {}));
+const S = Object.assign({ key: '', textModel: 'gemini-flash-latest', imageModel: 'gemini-2.5-flash-image', src: 'banco', sig: '', styles: ['Religiosa', 'Carinhosa'], themes: ['Flores', 'Nascer do sol', 'Girassóis'] }, load('bd_s', {}));
 let L = load('bd_l', [
   { id: 'familia', name: 'Família', count: 12, style: 'Carinhosa', theme: 'Rosas' },
   { id: 'amigos', name: 'Amigos', count: 20, style: 'Motivacional', theme: 'Girassóis' },
@@ -142,6 +143,7 @@ let L = load('bd_l', [
   { id: 'trabalho', name: 'Trabalho', count: 10, style: 'Motivacional', theme: 'Paisagens' }
 ]);
 if (S.textModel === 'gemini-2.5-flash') S.textModel = 'gemini-flash-latest';
+if (!S.v2) { S.v2 = 1; if (S.src === 'gratis') S.src = 'banco'; save('bd_s', S); }
 const saveS = () => save('bd_s', S), saveL = () => save('bd_l', L);
 
 /* ---------- datas e saudação ---------- */
@@ -167,13 +169,13 @@ const saud = (p) => ({ dia: 'bom dia', tarde: 'boa tarde', noite: 'boa noite' }[
 
 /* ---------- frases prontas (sem chave) ---------- */
 const FR = {
-  Religiosa: ['Que Deus abençoe cada passo seu e encha seu dia de paz.', 'Entregue seu dia nas mãos de Deus e tudo dará certo.', 'Que a paz do Senhor esteja no seu lar hoje e sempre.', 'Deus está no controle de tudo. Confie!', 'Que o Senhor te guie, te guarde e te proteja.', 'Que Deus nos conceda um dia abençoado e cheio de vitórias.', 'Com Deus no coração, nenhum dia é difícil demais.'],
+  Religiosa: ['Antes de qualquer luta, Deus já preparou a sua vitória.', 'Quem caminha com Deus nunca caminha sozinho.', 'Se Deus abriu a porta, ninguém pode fechar.', 'Deus não te trouxe até aqui para te abandonar agora.', 'O que é impossível para os homens, Deus faz acontecer.', 'Descanse: o Senhor está cuidando do que você não vê.', 'A fé não torna as coisas fáceis, torna possíveis.', 'Deus é o autor da sua história, e o melhor capítulo ainda vem.', 'Quando faltar força, que sobre fé. Deus está contigo!', 'Os planos de Deus são maiores que os seus medos.', 'Ajoelhe-se, agradeça e confie: o milagre está a caminho.', 'Onde Deus está, a esperança nunca morre.', 'Hoje é dia de entregar, confiar e esperar no Senhor.', 'Nenhuma tempestade é maior que o Deus que te sustenta.', 'Deus tarda, mas nunca falha. A sua bênção vem!', 'Que a mão de Deus te guie e o amor Dele te envolva hoje.', 'Que Deus abençoe cada passo seu e encha seu dia de paz.', 'Entregue seu dia nas mãos de Deus e tudo dará certo.', 'Que a paz do Senhor esteja no seu lar hoje e sempre.', 'Deus está no controle de tudo. Confie!', 'Que o Senhor te guie, te guarde e te proteja.', 'Que Deus nos conceda um dia abençoado e cheio de vitórias.', 'Com Deus no coração, nenhum dia é difícil demais.'],
   Carinhosa: ['Passando para desejar um dia lindo e cheio de carinho.', 'Que seu dia seja tão especial quanto você é para mim.', 'Um abraço apertado e muito carinho para você hoje.', 'Que não falte sorriso no seu rosto nem paz no seu coração.', 'Você merece todas as coisas boas deste dia.'],
   Motivacional: ['O caminho é longo, mas a vitória é certa!', 'Hoje é um novo começo. Vá com fé e coragem!', 'Acredite: coisas boas estão a caminho.', 'Cada dia é uma nova chance de ser feliz.', 'Força, foco e fé para vencer mais um dia.'],
   Divertida: ['Que o café seja forte e a segunda-feira seja fraca!', 'Acordei, agradeci e já pensei no almoço. Ótimo dia!', 'Hoje o dia promete, e o café também!', 'Sorria! O dia fica mais bonito com você nele.'],
   Poética: ['Que a luz da manhã ilumine também o seu coração.', 'Cada amanhecer é uma carta de amor de Deus para nós.', 'Que a brisa leve deste dia traga só alegria.', 'O sol nasceu para lembrar que sempre há recomeço.']
 };
-const FRN = ['Que a paz de Deus te abrace. Tenha uma linda noite!', 'Descanse em paz e acorde com o coração renovado.', 'Que os anjos guardem seu sono esta noite.', 'Que Deus abençoe seu descanso. Boa noite!'];
+const FRN = ['Entregue suas preocupações a Deus e durma em paz.', 'O Senhor que te guardou hoje velará o seu sono.', 'Durma tranquilo: Deus não dorme e cuida de você.', 'Que o descanso desta noite renove sua fé para amanhã.', 'Que a paz de Deus te abrace. Tenha uma linda noite!', 'Descanse em paz e acorde com o coração renovado.', 'Que os anjos guardem seu sono esta noite.', 'Que Deus abençoe seu descanso. Boa noite!'];
 
 /* ---------- banco de dados local (imagens e fotos) ---------- */
 let dbP = null;
@@ -198,7 +200,7 @@ async function phrase(list, per) {
   const used = load('bd_used', []);
   if (S.key) {
     try {
-      const p = 'Escreva UMA frase curta e original para uma imagem de "' + saud(per) + '" que será enviada no WhatsApp para ' + (list.name || 'amigos') + '. Estilo: ' + style + '. Português do Brasil, calorosa, entre 8 e 20 palavras, sem emojis, sem aspas, sem hashtags. Não comece com "' + saud(per) + '". Não repita nenhuma destas: ' + used.slice(-12).join(' | ') + '. Responda somente com a frase.';
+      const p = 'Escreva UMA frase curta e original para uma imagem de "' + saud(per) + '" que será enviada no WhatsApp para ' + (list.name || 'amigos') + '. Estilo: ' + style + (style === 'Religiosa' ? ' (marcante e profunda, cheia de fé e esperança, pode lembrar a ideia de um versículo bíblico sem citar a referência)' : '') + '. Português do Brasil, calorosa, entre 8 e 20 palavras, sem emojis, sem aspas, sem hashtags. Não comece com "' + saud(per) + '". Não repita nenhuma destas: ' + used.slice(-12).join(' | ') + '. Responda somente com a frase.';
       const j = await gem(S.textModel, { contents: [{ parts: [{ text: p }] }], generationConfig: { temperature: 1.1 } });
       let t = (j.candidates?.[0]?.content?.parts || []).map((x) => x.text || '').join(' ').trim().replace(/^["“'\s]+|["”'\s]+$/g, '');
       if (t && t.length < 200) { used.push(t); save('bd_used', used.slice(-40)); return t; }
@@ -296,6 +298,7 @@ async function gen(list, keepText) {
     D.txt[list.id] = text; saveD();
     let bg = null;
     if (S.src === 'ia' && S.key) { try { bg = await aiBg(theme, D.per); } catch (e) { toast('Imagem pela IA falhou: ' + e.message + ' (usei o fundo grátis)', 5000); } }
+    else if (S.src === 'banco') { try { bg = await window.bankBg(theme, D.per); } catch (e) { toast('Não consegui baixar a foto, usei o desenho grátis', 4000); } }
     else if (S.src === 'fotos') { bg = await photoBg(); if (!bg) toast('Adicione fotos em Ajustes (usei o fundo grátis)', 4000); }
     if (!bg) bg = freeBg(theme, D.per);
     const blob = await compose(bg, text, heads(D.per), D.per);
@@ -345,7 +348,7 @@ async function renderCards() {
 function renderLists() {
   $('#lst').innerHTML = L.length ? L.map((l) => '<div class="card row"><div style="flex:1"><b style="font-size:17px">' + esc(l.name) + '</b><div class="sub" style="font-size:14px">' + (l.count ? esc(l.count) + ' contatos · ' : '') + esc(l.style) + ' · ' + esc(l.theme) + '</div></div><button class="btn alt" data-e="' + esc(l.id) + '">Editar</button></div>').join('') : '<div class="note">Nenhuma lista. Toque em "Nova lista".</div>';
 }
-const SRC = [['gratis', 'Desenho grátis', 'Fundos desenhados pelo próprio app. Custo zero.'], ['fotos', 'Minhas fotos', 'Usa fotos suas ou baixadas de sites gratuitos (Pexels, Unsplash). Custo zero.'], ['ia', 'IA (paga)', 'Foto realista criada pelo Gemini. Cerca de R$ 0,40 por imagem; precisa de chave com faturamento ativo.']];
+const SRC = [['banco', 'Fotos prontas', 'Fotos reais de rosas, flores, girassóis, paisagens, Natal e noite (Unsplash). Grátis.'], ['gratis', 'Desenho grátis', 'Fundos desenhados pelo próprio app. Custo zero.'], ['fotos', 'Minhas fotos', 'Usa fotos suas ou baixadas de sites gratuitos (Pexels, Unsplash). Custo zero.'], ['ia', 'IA (paga)', 'Foto realista criada pelo Gemini. Cerca de R$ 0,40 por imagem; precisa de chave com faturamento ativo.']];
 function renderSet() {
   $('#src').innerHTML = SRC.map(([k, t]) => '<button class="chip' + (S.src === k ? ' on' : '') + '" data-s="' + k + '">' + t + '</button>').join('');
   $('#srcInfo').textContent = SRC.find((x) => x[0] === S.src)[2];
