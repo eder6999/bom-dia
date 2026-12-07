@@ -99,6 +99,7 @@ a{color:var(--acc2)}
     <div class="field"><label for="im">Modelo de imagem</label><input type="text" id="im"></div>
     <p class="sub" style="font-size:14px">Se o Google trocar o nome dos modelos, atualize aqui.</p>
   </details>
+  <p class="sub" style="text-align:center;font-size:13px">Versão 3 · fotos reais</p>
 </section>
 
 <nav>
@@ -410,7 +411,8 @@ $('#limpaF').onclick = async () => { const b = $('#limpaF'); if (!b.dataset.c) {
 
 /* ---------- início ---------- */
 saveD(); renderCards(); cleanup().catch(() => {}); genMissing().catch((e) => toast('Erro: ' + e.message, 5000));
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update()).catch(() => {});
+navigator.serviceWorker && navigator.serviceWorker.addEventListener('controllerchange', () => { if (!window.__bdReloaded) { window.__bdReloaded = 1; location.reload(); } });
 }
 </script>
 </body>
