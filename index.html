@@ -62,6 +62,7 @@ a{color:var(--acc2)}
   </div>
   <div class="chips" id="per" style="margin-bottom:12px"></div>
   <div id="cards"></div>
+  <button class="btn go big" id="saveAll" style="margin-bottom:10px">Salvar todas no celular</button>
   <button class="btn alt big" id="regAll">Gerar todas de novo</button>
 </section>
 
@@ -99,7 +100,7 @@ a{color:var(--acc2)}
     <div class="field"><label for="im">Modelo de imagem</label><input type="text" id="im"></div>
     <p class="sub" style="font-size:14px">Se o Google trocar o nome dos modelos, atualize aqui.</p>
   </details>
-  <p class="sub" style="text-align:center;font-size:13px">Versão 3 · fotos reais</p>
+  <p class="sub" style="text-align:center;font-size:13px">Versão 4 · fotos reais</p>
 </section>
 
 <nav>
@@ -326,6 +327,15 @@ async function send(list) {
   }
 }
 
+async function saveImg(list, quiet) {
+  const blob = await dbGet(ikey(list.id)); if (!blob) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'bom-dia-' + String(list.name).normalize('NFD').replace(/[^A-Za-z0-9-]+/g, '-') + '-' + D.date + '-' + Date.now().toString(36) + '.jpg';
+  document.body.appendChild(a); a.click(); a.remove();
+  D.sent[list.id] = true; saveD(); renderCards();
+  if (!quiet) toast('Imagem salva! No WhatsApp: abra a transmissão, toque no clipe e escolha Galeria.', 5000);
+}
+
 /* ---------- telas ---------- */
 const urls = {};
 async function renderCards() {
@@ -341,7 +351,7 @@ async function renderCards() {
     const pic = busy[l.id] ? '<div class="ph">Criando a imagem…</div>' : urls[l.id] ? '<img class="pic" alt="Imagem de ' + esc(l.name) + '" src="' + urls[l.id] + '">' : '<div class="ph">Sem imagem ainda</div>';
     const act = D.sent[l.id] ? '<div class="sent">Enviado</div>' : '<button class="btn go" style="flex:1" data-a="send" data-id="' + esc(l.id) + '"' + (b && !busy[l.id] ? '' : ' disabled') + '>Enviar para "' + esc(l.name) + '"</button>';
     html.push('<div class="card"><div class="lh"><b>' + esc(l.name) + '</b><span>' + (l.count ? esc(l.count) + ' contatos' : '') + '</span></div>' + pic +
-      '<div class="row" style="margin-top:10px">' + act + '</div>' +
+      '<div class="row" style="margin-top:10px">' + act + '<button class="btn alt" data-a="save" data-id="' + esc(l.id) + '"' + (b && !busy[l.id] ? '' : ' disabled') + '>Salvar</button></div>' +
       '<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:0;margin-top:4px"><button class="btn ghost" data-a="new" data-id="' + esc(l.id) + '"' + (busy[l.id] ? ' disabled' : '') + '>Gerar outra</button><button class="btn ghost" data-a="bg" data-id="' + esc(l.id) + '"' + (busy[l.id] ? ' disabled' : '') + '>Trocar só o fundo</button><button class="btn ghost" data-a="txt" data-id="' + esc(l.id) + '"' + (busy[l.id] ? ' disabled' : '') + '>Editar frase</button></div></div>');
   }
   $('#cards').innerHTML = html.join('');
@@ -371,6 +381,7 @@ let editId = null;
 $('#cards').onclick = (e) => {
   const b = e.target.closest('button[data-a]'); if (!b) return; const l = L.find((x) => x.id === b.dataset.id); if (!l) return;
   if (b.dataset.a === 'send') send(l);
+  if (b.dataset.a === 'save') saveImg(l);
   if (b.dataset.a === 'new') gen(l);
   if (b.dataset.a === 'bg') gen(l, true);
   if (b.dataset.a === 'txt') { editId = l.id; $('#eTx').value = D.txt[l.id] || ''; $('#edit').classList.add('on'); }
@@ -379,6 +390,7 @@ $('#eX').onclick = () => $('#edit').classList.remove('on');
 $('#eOk').onclick = () => { const l = L.find((x) => x.id === editId); const t = $('#eTx').value.trim(); $('#edit').classList.remove('on'); if (l && t) { D.txt[l.id] = t; saveD(); gen(l, true); } };
 $('#per').onclick = (e) => { const b = e.target.closest('[data-p]'); if (!b || b.dataset.p === D.per) return; D.per = b.dataset.p; D.sent = {}; D.txt = {}; saveD(); renderCards(); genMissing(); };
 $('#regAll').onclick = () => genMissing(true);
+$('#saveAll').onclick = async () => { for (const l of L) { await saveImg(l, true); await new Promise((r) => setTimeout(r, 700)); } toast('Imagens salvas na pasta Download. No WhatsApp: abra cada transmissão, toque no clipe e escolha Galeria.', 7000); };
 
 const fill = (sel, arr, v) => { $(sel).innerHTML = ['Variado'].concat(arr).map((x) => '<option' + (x === v ? ' selected' : '') + '>' + x + '</option>').join(''); };
 function openList(l) {
